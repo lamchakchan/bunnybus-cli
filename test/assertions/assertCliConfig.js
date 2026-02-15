@@ -1,6 +1,6 @@
 'use strict';
 
-const Code = require('code');
+const Code = require('@hapi/code');
 const Exec = require('child_process').exec;
 
 const expect = Code.expect;

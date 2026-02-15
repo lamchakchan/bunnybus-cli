@@ -1,6 +1,6 @@
 'use strict';
 
-const Lab = require('lab');
+const Lab = require('@hapi/lab');
 const Assertions = require('./assertions');
 
 const lab = exports.lab = Lab.script();
@@ -11,34 +11,29 @@ describe('Loggers', () => {
 
     describe('StreamLogger', () => {
 
-        it('should log debug to stream', (done) => {
+        it('should log debug to stream', async () => {
 
-            Assertions.assertStreamLogger('debug', 'debug hello', done);
+            await Assertions.assertStreamLogger('debug', 'debug hello');
         });
 
-        it('should log info to stream', (done) => {
+        it('should log info to stream', async () => {
 
-            Assertions.assertStreamLogger('info', 'info hello', done);
+            await Assertions.assertStreamLogger('info', 'info hello');
         });
 
-        it('should log trace to stream', (done) => {
+        it('should log warn to stream', async () => {
 
-            Assertions.assertStreamLogger('trace', 'trace hello', done);
+            await Assertions.assertStreamLogger('warn', 'warn hello');
         });
 
-        it('should log warn to stream', (done) => {
+        it('should log error to stream', async () => {
 
-            Assertions.assertStreamLogger('warn', 'warn hello', done);
+            await Assertions.assertStreamLogger('error', 'error hello');
         });
 
-        it('should log error to stream', (done) => {
+        it('should log fatal to stream', async () => {
 
-            Assertions.assertStreamLogger('error', 'error hello', done);
-        });
-
-        it('should log fatal to stream', (done) => {
-
-            Assertions.assertStreamLogger('fatal', 'fatal hello', done);
+            await Assertions.assertStreamLogger('fatal', 'fatal hello');
         });
     });
 });

@@ -1,6 +1,6 @@
 {
   "name": "bunnybus-cli",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Command line tool for BunnyBus",
   "keywords": [
     "bunnybus",
@@ -28,18 +28,20 @@
   "author": "Lam Chan",
   "license": "BSD-3-Clause",
   "engines": {
-    "node": ">=6.x.x"
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lamchakchan/bunnybus-cli"
   },
   "dependencies": {
-    "bunnybus": "2.x.x",
-    "async": "^2.1.5",
-    "commander": "^2.9.0"
+    "bunnybus": "^7.0.0",
+    "commander": "^12.1.0"
   },
   "devDependencies": {
-    "code": "^4.0.0",
-    "doctoc": "^1.2.0",
-    "eslint-config-hapi": "^10.0.0",
-    "eslint-plugin-hapi": "^4.0.0",
-    "lab": "^11.2.1"
+    "@hapi/code": "^9.0.3",
+    "@hapi/eslint-plugin": "^7.0.0",
+    "@hapi/lab": "^26.0.0",
+    "doctoc": "^2.2.1"
   }
 }

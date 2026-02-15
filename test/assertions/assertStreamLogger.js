@@ -1,6 +1,6 @@
 'use strict';
 
-const Code = require('code');
+const Code = require('@hapi/code');
 
 const expect = Code.expect;
 
@@ -8,18 +8,22 @@ const StreamLogger = require('../../lib/loggers').StreamLogger;
 const Streams = require('../../lib/streams');
 const StringWriter = Streams.StringWriter;
 
-const assertStreamsLogger = (level, input, callback) => {
+const assertStreamsLogger = async (level, input) => {
 
     const stringWriter = new StringWriter();
     const logger = new StreamLogger(stringWriter);
 
-    stringWriter.once('data', (chunk) =>  {
+    const result = await new Promise((resolve) => {
 
-        expect(chunk).to.include(input);
-        callback();
+        stringWriter.once('data', (chunk) => {
+
+            resolve(chunk);
+        });
+
+        logger[level](input);
     });
 
-    logger.debug(input);
+    expect(result).to.include(input);
 };
 
 module.exports = assertStreamsLogger;

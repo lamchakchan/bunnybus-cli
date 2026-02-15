@@ -1,25 +1,28 @@
 'use strict';
 
-const Code = require('code');
+const Code = require('@hapi/code');
 const Streams = require('../../lib/streams');
 const ObjectReader = Streams.ObjectReader;
 
 const expect = Code.expect;
 const data = { event : 'systemA.message-created', body : 'some text we want to send' };
 
-const assertStreamObjectReader = (iterations, callback) => {
-
-    let counter = 0;
+const assertStreamObjectReader = async (iterations) => {
 
     const objectReader = new ObjectReader(data, { repeat : iterations });
 
-    objectReader.on('data', (chunk) => {
+    await new Promise((resolve) => {
 
-        expect(chunk).to.be.equal(data);
+        let counter = 0;
 
-        if (++counter === iterations) {
-            callback();
-        }
+        objectReader.on('data', (chunk) => {
+
+            expect(chunk).to.be.equal(data);
+
+            if (++counter === iterations) {
+                resolve();
+            }
+        });
     });
 };
 
