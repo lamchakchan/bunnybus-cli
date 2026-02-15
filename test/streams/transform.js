@@ -1,7 +1,7 @@
 'use strict';
 
-const Lab = require('lab');
-const Code = require('code');
+const Lab = require('@hapi/lab');
+const Code = require('@hapi/code');
 const Assertions = require('../assertions');
 const Exceptions = require('../../lib/exceptions');
 const Streams = require('../../lib/streams');
@@ -19,9 +19,11 @@ const it_object = (name, object, options, callback) => {
 
     if (typeof options === 'function') {
         callback = options;
+        it(`${name} ${JSON.stringify(object)}`, callback.bind(object));
     }
-
-    it(`${name} ${JSON.stringify(object)}`, options, callback.bind(object));
+    else {
+        it(`${name} ${JSON.stringify(object)}`, options, callback.bind(object));
+    }
 };
 
 describe('Transform Streams', () => {
@@ -30,34 +32,34 @@ describe('Transform Streams', () => {
 
         describe('positive test', () => {
 
-            it_object('should return an object when given', { a : 'value1' }, function (done) {
+            it_object('should return an object when given', { a : 'value1' }, async function () {
 
-                Assertions.assertTransform(done, this, new JsonToObjectTransform());
+                await Assertions.assertTransform(this, new JsonToObjectTransform());
             });
 
-            it_object('should return an object when given', { a : 'value1' }, function (done) {
+            it_object('should return an object when given', { a : 'value1' }, async function () {
 
-                Assertions.assertTransform(done, this, new JsonToObjectTransform());
+                await Assertions.assertTransform(this, new JsonToObjectTransform());
             });
 
-            it_object('should return an object when given', { '\u4e0a\u6d77' : 'value1' }, function (done) {
+            it_object('should return an object when given', { '\u4e0a\u6d77' : 'value1' }, async function () {
 
-                Assertions.assertTransform(done, this, new JsonToObjectTransform());
+                await Assertions.assertTransform(this, new JsonToObjectTransform());
             });
 
-            it_object('should return an object when given', [{ a : 'value1' }, { b : 'value2' }], function (done) {
+            it_object('should return an object when given', [{ a : 'value1' }, { b : 'value2' }], async function () {
 
-                Assertions.assertTransform(done, this, new JsonToObjectTransform());
+                await Assertions.assertTransform(this, new JsonToObjectTransform());
             });
 
-            it_object('should return an object when given', 'value1', function (done) {
+            it_object('should return an object when given', 'value1', async function () {
 
-                Assertions.assertTransform(done, this, new JsonToObjectTransform());
+                await Assertions.assertTransform(this, new JsonToObjectTransform());
             });
 
-            it_object('should return an object when given', Buffer.from('hello'), function (done) {
+            it_object('should return an object when given', Buffer.from('hello'), async function () {
 
-                Assertions.assertTransform(done, this, new JsonToObjectTransform());
+                await Assertions.assertTransform(this, new JsonToObjectTransform());
             });
         });
     });
@@ -66,127 +68,127 @@ describe('Transform Streams', () => {
 
         describe('positive test', () => {
 
-            it_object('should return a json string when given', 'value', function (done) {
+            it_object('should return a json string when given', 'value', async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return a json string when given', 'value', function (done) {
+            it_object('should return a json string when given', 'value', async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return a json string when given', { a : 'value' }, function (done) {
+            it_object('should return a json string when given', { a : 'value' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return a json string when given', { 'a.b' : 'value' }, function (done) {
+            it_object('should return a json string when given', { 'a.b' : 'value' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', [{ a : 'value1' }, { b : 'value2' }], function (done) {
+            it_object('should return json string when given', [{ a : 'value1' }, { b : 'value2' }], async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : 'value1', b : { c : 'value2' } }, function (done) {
+            it_object('should return json string when given', { a : 'value1', b : { c : 'value2' } }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : '\'value' }, function (done) {
+            it_object('should return json string when given', { a : '\'value' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : 'value\'' }, function (done) {
+            it_object('should return json string when given', { a : 'value\'' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : '"value' }, function (done) {
+            it_object('should return json string when given', { a : '"value' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : 'value"' }, function (done) {
+            it_object('should return json string when given', { a : 'value"' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : '"value"' }, function (done) {
+            it_object('should return json string when given', { a : '"value"' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : '{value' }, function (done) {
+            it_object('should return json string when given', { a : '{value' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : 'value}' }, function (done) {
+            it_object('should return json string when given', { a : 'value}' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : 'value 1 value 2' }, function (done) {
+            it_object('should return json string when given', { a : 'value 1 value 2' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : 'abæáÖÇÆÿģŒⓈ✟yz' }, function (done) {
+            it_object('should return json string when given', { a : 'ab\u00e6\u00e1\u00d6\u00c7\u00c6\u00ff\u0123\u0152\u24c8\u271f\u0079\u007a' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { 'abæáÖÇÆÿģŒⓈ✟yz' : 'value1' }, function (done) {
+            it_object('should return json string when given', { 'ab\u00e6\u00e1\u00d6\u00c7\u00c6\u00ff\u0123\u0152\u24c8\u271f\u0079\u007a' : 'value1' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { a : '\u4e0a\u6d77' }, function (done) {
+            it_object('should return json string when given', { a : '\u4e0a\u6d77' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', { '\u4e0a\u6d77' : 'value1' }, function (done) {
+            it_object('should return json string when given', { '\u4e0a\u6d77' : 'value1' }, async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it_object('should return json string when given', Buffer.from('hello'), function (done) {
+            it_object('should return json string when given', Buffer.from('hello'), async function () {
 
-                Assertions.assertTransform(done, this, new StringToJsonBufferTransform(), true);
+                await Assertions.assertTransform(this, new StringToJsonBufferTransform(), true);
             });
 
-            it('should return json string when given { \\n\\t"a" : "value1", \\t\\n "b" : "value2" \\n }', (done) => {
+            it('should return json string when given { \\n\\t"a" : "value1", \\t\\n "b" : "value2" \\n }', async () => {
 
-                Assertions.assertTransform(done, null, new StringToJsonBufferTransform(), true, '{ \n\t"a" : "value1", \t\n "b" : "value2" \n }\n', '{"a":"value1","b":"value2"}');
+                await Assertions.assertTransform(null, new StringToJsonBufferTransform(), true, '{ \n\t"a" : "value1", \t\n "b" : "value2" \n }\n', '{"a":"value1","b":"value2"}');
             });
         });
 
         describe('negative test', () => {
 
-            it('should return json string when given { "a" : "value1" } {', (done) => {
+            it('should return json string when given { "a" : "value1" } {', async () => {
 
-                Assertions.assertTransform(done, null, new StringToJsonBufferTransform(), true, '{ "a" : "value1" } {', '{"a":"value1"}');
+                await Assertions.assertTransform(null, new StringToJsonBufferTransform(), true, '{ "a" : "value1" } {', '{"a":"value1"}');
             });
 
-            it('should return json string when given } { "a" : "value1" } {', (done) => {
+            it('should return json string when given } { "a" : "value1" } {', async () => {
 
-                Assertions.assertTransform(done, null, new StringToJsonBufferTransform(), true, '} { "a" : "value1" } {', '{"a":"value1"}');
+                await Assertions.assertTransform(null, new StringToJsonBufferTransform(), true, '} { "a" : "value1" } {', '{"a":"value1"}');
             });
 
-            it('should return json string when given { "a" : "value1" } }', (done) => {
+            it('should return json string when given { "a" : "value1" } }', async () => {
 
-                Assertions.assertTransform(done, null, new StringToJsonBufferTransform(), true, '{ "a" : "value1" } {', '{"a":"value1"}');
+                await Assertions.assertTransform(null, new StringToJsonBufferTransform(), true, '{ "a" : "value1" } {', '{"a":"value1"}');
             });
 
-            it('should throw JsonStringFormatError when given { { "a" : "value1" }', (done) => {
+            it('should throw JsonStringFormatError when given { { "a" : "value1" }', async () => {
 
-                Assertions.assertTransform(done, null, new StringToJsonBufferTransform(), null, '{ { "a" : "value1" }', null, Exceptions.JsonStringFormatError);
+                await Assertions.assertTransform(null, new StringToJsonBufferTransform(), null, '{ { "a" : "value1" }', null, Exceptions.JsonStringFormatError);
             });
         });
     });
@@ -195,7 +197,7 @@ describe('Transform Streams', () => {
 
         describe('positive test', () => {
 
-            it('should return a string with newline character', (done) => {
+            it('should return a string with newline character', async () => {
 
                 const string = 'test 1 2 3';
                 const stringReader = new StringReader(string);
@@ -203,10 +205,13 @@ describe('Transform Streams', () => {
 
                 const pipe = stringReader.pipe(newLineTransform);
 
-                pipe.on('data', (chunk) => {
+                await new Promise((resolve) => {
 
-                    expect(chunk).to.be.equal(string + '\n');
-                    done();
+                    pipe.on('data', (chunk) => {
+
+                        expect(chunk).to.be.equal(string + '\n');
+                        resolve();
+                    });
                 });
             });
         });

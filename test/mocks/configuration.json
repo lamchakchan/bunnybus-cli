@@ -1,13 +1,12 @@
 {
     "server": {
-        "ssl": false,
-        "user": "guest",
+        "protocol": "amqp",
+        "hostname": "127.0.0.1",
+        "username": "guest",
         "password": "guest",
-        "server": "127.0.0.1",
         "port": 5672,
         "vhost": "%2f",
         "heartbeat": 2000,
-        "autoAcknowledgement": false,
         "globalExchange": "default-exchange",
         "prefetch": 5,
         "errorQueue": "error-bus",

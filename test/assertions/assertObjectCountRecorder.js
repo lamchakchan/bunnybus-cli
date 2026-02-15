@@ -1,6 +1,6 @@
 'use strict';
 
-const Code = require('code');
+const Code = require('@hapi/code');
 
 const expect = Code.expect;
 
@@ -8,7 +8,7 @@ const Streams = require('../../lib/streams');
 const ObjectReader = Streams.ObjectReader;
 const ObjectCountRecorder = Streams.ObjectCountRecorder;
 
-const assertObjectCountRecorder = (iterations, callback) => {
+const assertObjectCountRecorder = async (iterations) => {
 
     const input = { prop1 : 'value1' };
     const objectReader = new ObjectReader(input, { repeat : iterations });
@@ -16,12 +16,13 @@ const assertObjectCountRecorder = (iterations, callback) => {
 
     const pipe = objectReader.pipe(objectCountRecorder);
 
-    pipe.once('finish', () => {
+    await new Promise((resolve) => {
 
-        expect(objectCountRecorder.count).to.be.equal(iterations);
-        expect(objectCountRecorder.currentObject).to.be.equal(input);
-        callback();
+        pipe.once('finish', resolve);
     });
+
+    expect(objectCountRecorder.count).to.be.equal(iterations);
+    expect(objectCountRecorder.currentObject).to.be.equal(input);
 };
 
 module.exports = assertObjectCountRecorder;

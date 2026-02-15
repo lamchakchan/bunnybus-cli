@@ -1,11 +1,10 @@
 'use strict';
 
-const Lab = require('lab');
-const Code = require('code');
+const Lab = require('@hapi/lab');
+const Code = require('@hapi/code');
 const Fs = require('fs');
 const Exec = require('child_process').exec;
 const Assertions = require('./assertions');
-const Async = require('async');
 const BunnyBus = require('bunnybus');
 
 const lab = exports.lab = Lab.script();
@@ -24,10 +23,9 @@ describe('bunnybus', () => {
     const ConfigurationFile = require('./mocks/configuration.json');
     const BareMessage = require('./mocks/bareMessage.json');
 
-    before((done) => {
+    before(async () => {
 
         bunnyBus = new BunnyBus();
-        done();
     });
 
     describe('-c', () => {
@@ -58,13 +56,10 @@ describe('bunnybus', () => {
         const logFilePath = '/tmp/bunnybus-cli-logs.json';
         const configurationPath = 'test/mocks/configuration.json';
 
-        beforeEach((done) => {
+        beforeEach(async () => {
 
             if (Fs.existsSync(logFilePath)) {
-                Fs.unlink(logFilePath, done);
-            }
-            else {
-                done();
+                Fs.unlinkSync(logFilePath);
             }
         });
 
@@ -82,61 +77,58 @@ describe('bunnybus', () => {
 
         const queueName = 'bunnybus-cli-bunnybus-publisher';
 
-        before((done) => {
+        before(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                (cb) => bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic', cb),
-                (result, cb) => bunnyBus.createQueue(queueName, cb),
-                (result, cb) => bunnyBus.channel.bindQueue(queueName, bunnyBus.config.globalExchange, BareMessage.event, null, cb)
-            ], done);
+            await bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic');
+            await bunnyBus.createQueue(queueName);
+            const channelContext = await bunnyBus._autoBuildChannelContext(BunnyBus.MANAGEMENT_CHANNEL_NAME());
+            await channelContext.channel.bindQueue(queueName, bunnyBus.config.globalExchange, BareMessage.event);
         });
 
-        beforeEach((done) => {
+        beforeEach(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                bunnyBus.unsubscribe.bind(bunnyBus, queueName)
-            ], done);
+            try {
+                await bunnyBus.unsubscribe(queueName);
+            }
+            catch {
+                // ignore if not subscribed
+            }
         });
 
-        after((done) => {
+        after(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                bunnyBus.deleteExchange.bind(bunnyBus, queueName),
-                bunnyBus.deleteQueue.bind(bunnyBus, queueName)
-            ], done);
+            await bunnyBus.deleteExchange(queueName);
+            await bunnyBus.deleteQueue(queueName);
         });
 
-        it('should publish a 1 object', (done) => {
+        it('should publish a 1 object', async () => {
 
-            Assertions.assertCliPublisher(bunnyBus, queueName, 1, false, done);
+            await Assertions.assertCliPublisher(bunnyBus, queueName, 1, false);
         });
 
-        it('should publish a 35 objects', (done) => {
+        it('should publish a 35 objects', async () => {
 
-            Assertions.assertCliPublisher(bunnyBus, queueName, 51, false, done);
+            await Assertions.assertCliPublisher(bunnyBus, queueName, 51, false);
         });
 
-        it('should publish a 51 objects', (done) => {
+        it('should publish a 51 objects', async () => {
 
-            Assertions.assertCliPublisher(bunnyBus, queueName, 51, false, done);
+            await Assertions.assertCliPublisher(bunnyBus, queueName, 51, false);
         });
 
-        it('should publish a 60 objects', (done) => {
+        it('should publish a 60 objects', async () => {
 
-            Assertions.assertCliPublisher(bunnyBus, queueName, 60, false, done);
+            await Assertions.assertCliPublisher(bunnyBus, queueName, 60, false);
         });
 
-        it('should publish a 75 objects', (done) => {
+        it('should publish a 75 objects', async () => {
 
-            Assertions.assertCliPublisher(bunnyBus, queueName, 75, false, done);
+            await Assertions.assertCliPublisher(bunnyBus, queueName, 75, false);
         });
 
-        it('should publish a 100 objects', (done) => {
+        it('should publish a 100 objects', async () => {
 
-            Assertions.assertCliPublisher(bunnyBus, queueName, 100, false, done);
+            await Assertions.assertCliPublisher(bunnyBus, queueName, 100, false);
         });
     });
 
@@ -144,36 +136,33 @@ describe('bunnybus', () => {
 
         const queueName = 'bunnybus-cli-bunnybus-publisher';
 
-        before((done) => {
+        before(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                (cb) => bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic', cb),
-                (result, cb) => bunnyBus.createQueue(queueName, cb),
-                (result, cb) => bunnyBus.channel.bindQueue(queueName, bunnyBus.config.globalExchange, BareMessage.event, null, cb)
-            ], done);
+            await bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic');
+            await bunnyBus.createQueue(queueName);
+            const channelContext = await bunnyBus._autoBuildChannelContext(BunnyBus.MANAGEMENT_CHANNEL_NAME());
+            await channelContext.channel.bindQueue(queueName, bunnyBus.config.globalExchange, BareMessage.event);
         });
 
-        beforeEach((done) => {
+        beforeEach(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                bunnyBus.unsubscribe.bind(bunnyBus, queueName)
-            ], done);
+            try {
+                await bunnyBus.unsubscribe(queueName);
+            }
+            catch {
+                // ignore if not subscribed
+            }
         });
 
-        after((done) => {
+        after(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                bunnyBus.deleteExchange.bind(bunnyBus, queueName),
-                bunnyBus.deleteQueue.bind(bunnyBus, queueName)
-            ], done);
+            await bunnyBus.deleteExchange(queueName);
+            await bunnyBus.deleteQueue(queueName);
         });
 
-        it('should publish 1 object', (done) => {
+        it('should publish 1 object', async () => {
 
-            Assertions.assertCliPublisher(bunnyBus, queueName, 1, true, done);
+            await Assertions.assertCliPublisher(bunnyBus, queueName, 1, true);
         });
     });
 
@@ -181,37 +170,31 @@ describe('bunnybus', () => {
 
         const queueName = ConfigurationFile.queue.name;
 
-        beforeEach((done) => {
+        beforeEach(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                (cb) => bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic', cb),
-                (result, cb) => bunnyBus.createQueue(queueName, cb)
-            ], done);
+            await bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic');
+            await bunnyBus.createQueue(queueName);
         });
 
-        afterEach((done) => {
+        afterEach(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                bunnyBus.deleteExchange.bind(bunnyBus, queueName),
-                bunnyBus.deleteQueue.bind(bunnyBus, queueName)
-            ], done);
+            await bunnyBus.deleteExchange(queueName);
+            await bunnyBus.deleteQueue(queueName);
         });
 
-        it('should subscribe 1 object', (done) => {
+        it('should subscribe 1 object', async () => {
 
-            Assertions.assertCliSubscriber(bunnyBus, queueName, 1, done, 200);
+            await Assertions.assertCliSubscriber(bunnyBus, queueName, 1, 200);
         });
 
-        it('should subscribe 100 object', (done) => {
+        it('should subscribe 100 object', async () => {
 
-            Assertions.assertCliSubscriber(bunnyBus, queueName, 100, done, 400);
+            await Assertions.assertCliSubscriber(bunnyBus, queueName, 100, 400);
         });
 
-        it('should subscribe 500 object', (done) => {
+        it('should subscribe 500 object', async () => {
 
-            Assertions.assertCliSubscriber(bunnyBus, queueName, 500, done, 800);
+            await Assertions.assertCliSubscriber(bunnyBus, queueName, 500, 800);
         });
     });
 
@@ -219,37 +202,31 @@ describe('bunnybus', () => {
 
         const queueName = ConfigurationFile.queue.name;
 
-        beforeEach((done) => {
+        beforeEach(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                (cb) => bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic', cb),
-                (result, cb) => bunnyBus.createQueue(queueName, cb)
-            ], done);
+            await bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic');
+            await bunnyBus.createQueue(queueName);
         });
 
-        afterEach((done) => {
+        afterEach(async () => {
 
-            Async.waterfall([
-                bunnyBus._autoConnectChannel,
-                bunnyBus.deleteExchange.bind(bunnyBus, queueName),
-                bunnyBus.deleteQueue.bind(bunnyBus, queueName)
-            ], done);
+            await bunnyBus.deleteExchange(queueName);
+            await bunnyBus.deleteQueue(queueName);
         });
 
-        it('should subscribe 1 object', (done) => {
+        it('should subscribe 1 object', async () => {
 
-            Assertions.assertCliGet(bunnyBus, queueName, 1, done);
+            await Assertions.assertCliGet(bunnyBus, queueName, 1);
         });
 
-        it('should subscribe 100 object', (done) => {
+        it('should subscribe 100 object', async () => {
 
-            Assertions.assertCliGet(bunnyBus, queueName, 100, done);
+            await Assertions.assertCliGet(bunnyBus, queueName, 100);
         });
 
-        it('should subscribe 500 object', { timeout : 4000 }, (done) => {
+        it('should subscribe 500 object', { timeout : 4000 }, async () => {
 
-            Assertions.assertCliGet(bunnyBus, queueName, 500, done);
+            await Assertions.assertCliGet(bunnyBus, queueName, 500);
         });
     });
 });

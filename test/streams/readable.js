@@ -1,9 +1,8 @@
 'use strict';
 
-const Lab = require('lab');
-const Code = require('code');
+const Lab = require('@hapi/lab');
+const Code = require('@hapi/code');
 const Assertions = require('../assertions');
-const Async = require('async');
 const BunnyBus = require('bunnybus');
 const Streams = require('../../lib/streams');
 const StringReader = Streams.StringReader;
@@ -20,43 +19,45 @@ describe('Readable Streams', () => {
 
     let bunnyBus = undefined;
 
-    before((done) => {
+    before(async () => {
 
         process.setMaxListeners(50);
         bunnyBus = new BunnyBus();
-        done();
     });
 
     describe('StringReader', () => {
 
-        it('should return an entire buffer', (done) => {
+        it('should return an entire buffer', async () => {
 
             const data = 'abcdefghijklmnopqrstuvwxyz';
             const stringReader = new StringReader(data);
 
-            stringReader.once('data', (chunk) => {
+            await new Promise((resolve) => {
 
-                expect(chunk).to.be.equal(data);
-                done();
+                stringReader.once('data', (chunk) => {
+
+                    expect(chunk).to.be.equal(data);
+                    resolve();
+                });
             });
         });
     });
 
     describe('ObjectReader', () => {
 
-        it('should return an 1 object buffer', (done) => {
+        it('should return an 1 object buffer', async () => {
 
-            Assertions.assertStreamObjectReader(1, done);
+            await Assertions.assertStreamObjectReader(1);
         });
 
-        it('should return an 100 object buffer', (done) => {
+        it('should return an 100 object buffer', async () => {
 
-            Assertions.assertStreamObjectReader(100, done);
+            await Assertions.assertStreamObjectReader(100);
         });
 
-        it('should return an 1000 object buffer', (done) => {
+        it('should return an 1000 object buffer', async () => {
 
-            Assertions.assertStreamObjectReader(1000, done);
+            await Assertions.assertStreamObjectReader(1000);
         });
     });
 
@@ -66,52 +67,46 @@ describe('Readable Streams', () => {
 
         describe('positive test', () => {
 
-            beforeEach((done) => {
+            beforeEach(async () => {
 
-                Async.waterfall([
-                    bunnyBus._autoConnectChannel,
-                    (cb) => bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic', cb),
-                    (result, cb) => bunnyBus.createQueue(queueName, cb)
-                ], done);
+                await bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic');
+                await bunnyBus.createQueue(queueName);
             });
 
-            afterEach((done) => {
+            afterEach(async () => {
 
-                Async.waterfall([
-                    bunnyBus._autoConnectChannel,
-                    bunnyBus.deleteExchange.bind(bunnyBus, queueName),
-                    bunnyBus.deleteQueue.bind(bunnyBus, queueName)
-                ], done);
+                await bunnyBus.deleteExchange(queueName);
+                await bunnyBus.deleteQueue(queueName);
             });
 
-            it('should subscribe 1 message with no metadata from a queue', (done) => {
+            it('should subscribe 1 message with no metadata from a queue', async () => {
 
-                Assertions.assertStreamSubscriber(bunnyBus, 1, queueName, false, done, 100);
+                await Assertions.assertStreamSubscriber(bunnyBus, 1, queueName, false, 100);
             });
 
-            it('should subscribe 100 message with no metadata from a queue', (done) => {
+            it('should subscribe 100 message with no metadata from a queue', async () => {
 
-                Assertions.assertStreamSubscriber(bunnyBus, 100, queueName, false, done, 400);
+                await Assertions.assertStreamSubscriber(bunnyBus, 100, queueName, false, 400);
             });
 
-            it('should subscribe 500 message with no metadata from a queue', (done) => {
+            it('should subscribe 500 message with no metadata from a queue', async () => {
 
-                Assertions.assertStreamSubscriber(bunnyBus, 500, queueName, false, done, 800);
+                await Assertions.assertStreamSubscriber(bunnyBus, 500, queueName, false, 800);
             });
 
-            it('should subscribe 1 message with metadata from a queue', (done) => {
+            it('should subscribe 1 message with metadata from a queue', async () => {
 
-                Assertions.assertStreamSubscriber(bunnyBus, 1, queueName, true, done, 100);
+                await Assertions.assertStreamSubscriber(bunnyBus, 1, queueName, true, 100);
             });
 
-            it('should subscribe 100 message with metadata from a queue', (done) => {
+            it('should subscribe 100 message with metadata from a queue', async () => {
 
-                Assertions.assertStreamSubscriber(bunnyBus, 100, queueName, true, done, 400);
+                await Assertions.assertStreamSubscriber(bunnyBus, 100, queueName, true, 400);
             });
 
-            it('should subscribe 500 message with metadata from a queue', (done) => {
+            it('should subscribe 500 message with metadata from a queue', async () => {
 
-                Assertions.assertStreamSubscriber(bunnyBus, 500, queueName, true, done, 800);
+                await Assertions.assertStreamSubscriber(bunnyBus, 500, queueName, true, 800);
             });
         });
     });
@@ -122,52 +117,46 @@ describe('Readable Streams', () => {
 
         describe('positive test', () => {
 
-            beforeEach((done) => {
+            beforeEach(async () => {
 
-                Async.waterfall([
-                    bunnyBus._autoConnectChannel,
-                    (cb) => bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic', cb),
-                    (result, cb) => bunnyBus.createQueue(queueName, cb)
-                ], done);
+                await bunnyBus.createExchange(bunnyBus.config.globalExchange, 'topic');
+                await bunnyBus.createQueue(queueName);
             });
 
-            afterEach((done) => {
+            afterEach(async () => {
 
-                Async.waterfall([
-                    bunnyBus._autoConnectChannel,
-                    bunnyBus.deleteExchange.bind(bunnyBus, queueName),
-                    bunnyBus.deleteQueue.bind(bunnyBus, queueName)
-                ], done);
+                await bunnyBus.deleteExchange(queueName);
+                await bunnyBus.deleteQueue(queueName);
             });
 
-            it('should subscribe 1 message with no metadata from a queue', (done) => {
+            it('should subscribe 1 message with no metadata from a queue', async () => {
 
-                Assertions.assertStreamGet(bunnyBus, 1, queueName, false, done);
+                await Assertions.assertStreamGet(bunnyBus, 1, queueName, false);
             });
 
-            it('should subscribe 100 message with no metadata from a queue', (done) => {
+            it('should subscribe 100 message with no metadata from a queue', async () => {
 
-                Assertions.assertStreamGet(bunnyBus, 100, queueName, false, done);
+                await Assertions.assertStreamGet(bunnyBus, 100, queueName, false);
             });
 
-            it('should subscribe 500 message with no metadata from a queue', (done) => {
+            it('should subscribe 500 message with no metadata from a queue', async () => {
 
-                Assertions.assertStreamGet(bunnyBus, 500, queueName, false, done);
+                await Assertions.assertStreamGet(bunnyBus, 500, queueName, false);
             });
 
-            it('should subscribe 1 message with metadata from a queue', (done) => {
+            it('should subscribe 1 message with metadata from a queue', async () => {
 
-                Assertions.assertStreamGet(bunnyBus, 1, queueName, true, done);
+                await Assertions.assertStreamGet(bunnyBus, 1, queueName, true);
             });
 
-            it('should subscribe 100 message with metadata from a queue', (done) => {
+            it('should subscribe 100 message with metadata from a queue', async () => {
 
-                Assertions.assertStreamGet(bunnyBus, 100, queueName, true, done);
+                await Assertions.assertStreamGet(bunnyBus, 100, queueName, true);
             });
 
-            it('should subscribe 500 message with metadata from a queue', (done) => {
+            it('should subscribe 500 message with metadata from a queue', async () => {
 
-                Assertions.assertStreamGet(bunnyBus, 500, queueName, true, done);
+                await Assertions.assertStreamGet(bunnyBus, 500, queueName, true);
             });
         });
     });
